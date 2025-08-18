@@ -1,44 +1,61 @@
-# Previsão de Indicadores para Locadora de Veículos
+# Desafio de Previsão para Locadora de Veículos
 
-Este projeto realiza a previsão de **Diárias Locadas** e **Diária Média** para uma locadora de veículos com operações nacionais, cobrindo o período de julho/2025 a junho/2026, com base em dados históricos de contratos (jan/2023 a jun/2025).
+## Contexto
+O objetivo é prever os resultados para os próximos 12 meses (julho/2025 a junho/2026) com base nos dados históricos dos contratos realizados entre janeiro/2023 e junho/2025.
 
 ## Objetivo
-Desenvolver um pipeline de ciência de dados para prever os indicadores por loja e por mês, utilizando análise exploratória, modelagem preditiva com quatro modelos (Regressão Linear, Random Forest, XGBoost e Prophet) e avaliação com métricas como RMSE, MAE e MAPE. O projeto inclui uma apresentação executiva com os resultados.
+Projetar os seguintes indicadores por loja e por mês:
+- Diárias Locadas
+- Diária Média
 
-## Estrutura do Projeto
-- `data/`
-  - `contratos.csv`: Dados históricos de contratos (simulados ou fornecidos).
-- `notebooks/`
-  - `01_EDA_Analise_Descritiva_e_Preparacao.ipynb`: Análise exploratória, descritiva e preparação dos dados.
-  - `02_Modelagem_e_Previsoes.ipynb`: Modelagem preditiva, avaliação de modelos e geração de previsões.
-- `outputs/`
-  - `graficos/`: Gráficos gerados, como `tendencia_diarias_locadas.png` e `previsao_diaria_media.png`.
-  - `previsoes/`: Arquivos CSV com previsões por loja e mês (ex.: `previsoes_locadora_L1_2025-2026.csv`).
-  - `metricas/`: Tabelas de métricas dos modelos (ex.: `metricas_modelos.csv`, `importancia_variaveis.csv`).
-- `apresentacao.pdf`: Apresentação executiva com resultados e recomendações.
-- `requirements.txt`: Dependências do projeto para replicação do ambiente.
+## Base de Dados
+A base contém registros simulados de contratos de locação com as seguintes colunas principais:
+- id_contrato
+- data_inicio_locacao
+- duracao_locacao (dias)
+- id_loja
+- cidade, estado
+- dias_antecedencia
+- categoria_veiculo
+- diaria_media
+- valor_total_locacao
+
+## Pipeline de Ciência de Dados
+O projeto está dividido em três notebooks principais:
+
+### 1. 01_ED_Analise_e_Preparação.ipynb
+- Análise exploratória do contexto e variáveis
+- Identificação de tendências, sazonalidade, diferenças entre lojas/cidades/categorias
+- Preparação dos dados para modelagem
+
+### 2. 02_Modelagem_por_loja.ipynb
+- Modelagem preditiva considerando cada loja separadamente
+- Feature engineering: lags, médias móveis, dummies de mês
+- Teste de 4 modelos: LinearRegression, RandomForest, XGBoost, Prophet
+- Validação por backtesting (TimeSeriesSplit)
+- Avaliação por RMSE, MAE, MAPE
+- Resultados: XGBoost e RandomForest se destacam para diária média; XGBoost é mais robusto para diárias locadas
+
+### 3. 02_Modelagem_por_loja_unica.ipynb
+- Modelagem considerando cada loja como unidade única (id_loja + cidade)
+- Mesma abordagem de feature engineering e validação
+- Resultados confirmam que modelos de árvore (RandomForest, XGBoost) são superiores para diária média; XGBoost é o melhor para diárias locadas em lojas com padrão não-linear
+
+## Principais Resultados
+- **Diárias Locadas:** XGBoost apresenta menor erro (MAPE ~17-20%) em lojas com padrão não-linear. LinearRegression tem erro alto na maioria das lojas.
+- **Diária Média:** RandomForest e XGBoost apresentam os menores erros (MAPE ~4-5%). Prophet não se destacou para nenhum dos alvos.
+- **Recomendação:** Utilizar XGBoost para diárias locadas e RandomForest/XGBoost para diária média. LinearRegression pode ser útil em lojas com padrão mais simples.
 
 ## Como Executar
-1. Clone o repositório:
-   ```bash
-   git clone <URL_DO_REPOSITORIO>
-   ```
-2. Instale as dependências:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Execute os notebooks na ordem:
-   - `01_EDA_Analise_Descritiva_e_Preparacao.ipynb`
-   - `02_Modelagem_e_Previsoes.ipynb`
-4. Os resultados (gráficos, previsões e métricas) serão salvos na pasta `outputs/`.
-5. Consulte `apresentacao.pdf` para os resultados finais e insights.
+1. Instale as dependências do `requirements.txt`.
+2. Execute os notebooks na ordem sugerida para reproduzir todo o pipeline.
+3. Os resultados e previsões finais estão disponíveis nas pastas de outputs.
 
-## Requisitos
-- Python 3.8 ou superior
-- Jupyter Notebook
-- Bibliotecas listadas em `requirements.txt` (ex.: pandas, numpy, matplotlib, seaborn, scikit-learn, xgboost, prophet)
+## Entregáveis
+- Notebooks com todas as etapas comentadas: análise, preparação, modelagem e previsão.
+- Apresentação executiva (PDF ou slides) com principais insights e recomendações.
 
-## Notas
-- O arquivo `base_locadora.csv` contém os dados históricos e não deve ser modificado diretamente.
-- Os notebooks geram automaticamente os arquivos de saída em `outputs/`, incluindo gráficos, previsões por loja e métricas dos modelos.
-- Para mais detalhes, consulte a apresentação executiva (`apresentacao.pdf`).
+## Observações
+- O pipeline está preparado para ser expandido com novos modelos ou variáveis.
+- Resultados podem variar conforme a granularidade (por loja ou loja única).
+- Recomenda-se analisar resíduos e importância de variáveis para insights adicionais.
